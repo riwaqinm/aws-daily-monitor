@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AWS Daily Monitor — Cloud Resource Dashboard</title>
+    <meta name="description" content="Enterprise AWS Cloud Resource Monitoring Dashboard integrated with aws-daily-monitor Bash reports." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="./js/dashboard.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-header">
+          <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            </span>
+            <span class="brand-name">AWS Daily Monitor</span>
+          </div>
+          <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Dashboard Sections">
+          <button class="nav-item active" type="button" data-section="overview">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <span>Overview</span>
+          </button>
+          <button class="nav-item" type="button" data-section="ec2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
+            <span>EC2 Instances</span>
+          </button>
+          <button class="nav-item" type="button" data-section="cloudwatch">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>CloudWatch Monitoring</span>
+          </button>
+          <button class="nav-item" type="button" data-section="lambda">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Lambda Functions</span>
+          </button>
+          <button class="nav-item" type="button" data-section="s3">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+            <span>S3 Storage</span>
+          </button>
+          <button class="nav-item" type="button" data-section="iam">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>IAM Resources</span>
+          </button>
+          <button class="nav-item" type="button" data-section="reports">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+            <span>Reports</span>
+          </button>
+          <button class="nav-item" type="button" data-section="logs">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <span>System Logs</span>
+          </button>
+          <button class="nav-item" type="button" data-section="settings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-meta-line" id="sidebar-report-meta">Waiting for report data</div>
+          <div class="sidebar-meta-sub" id="sidebar-tz-meta">Asia/Colombo (UTC+05:30)</div>
+        </div>
+      </aside>
+
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button id="sidebar-open-btn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+            <div class="breadcrumb">
+              <span class="breadcrumb-root">aws-daily-monitor</span>
+              <span aria-hidden="true">/</span>
+              <span id="page-title" class="breadcrumb-current">Overview</span>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="theme-toggle-btn" class="btn btn-secondary" type="button" aria-label="Toggle color theme">
+              <span id="theme-toggle-label">Dark Theme</span>
+            </button>
+            <button id="refresh-btn" class="btn btn-primary" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+              <span>Refresh Data</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="content-area">
+          <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+          <!-- SECTION: OVERVIEW -->
+          <section id="section-overview" class="page-section active" aria-labelledby="overview-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="overview-heading" class="section-title">Infrastructure Overview</h1>
+                <p id="overview-subtitle" class="section-subtitle">Loading latest daily JSON report...</p>
+              </div>
+              <div id="freshness-meta" class="meta-strip"></div>
+            </div>
+
+            <div id="kpi-grid" class="kpi-grid" aria-live="polite"></div>
+
+            <div class="split-grid">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">System &amp; Collection Status</h2>
+                    <p class="panel-subtitle">Derived directly from report metadata and collector logs</p>
+                  </div>
+                </div>
+                <div id="system-status-list" class="status-list"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">CloudWatch CPU Summary</h2>
+                    <p class="panel-subtitle">Historical datapoints in Asia/Colombo time</p>
+                  </div>
+                  <button class="btn btn-link" type="button" data-jump="cloudwatch">Open Chart</button>
+                </div>
+                <div id="overview-cw-summary" class="cw-mini-summary"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION: EC2 INSTANCES -->
+          <section id="section-ec2" class="page-section" aria-labelledby="ec2-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="ec2-heading" class="section-title">EC2 Instances</h1>
+                <p class="section-subtitle">Compute inventory reported by <code class="inline-code">ec2.sh</code></p>
+              </div>
+              <div class="toolbar">
+                <input id="ec2-search" class="search-input" type="search" placeholder="Search ID, name, type, AZ, IP..." aria-label="Search EC2 instances" />
+                <div class="segmented" role="group" aria-label="Filter EC2 by state">
+                  <button class="seg-btn active" type="button" data-ec2-state="all">All</button>
+                  <button class="seg-btn" type="button" data-ec2-state="running">Running</button>
+                  <button class="seg-btn" type="button" data-ec2-state="stopped">Stopped</button>
+                  <button class="seg-btn" type="button" data-ec2-state="terminated">Terminated</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="table-scroll">
+                <table class="data-table" id="ec2-table">
+                  <thead>
+                    <tr>
+                      <th><button class="sort-btn" type="button" data-sort="InstanceId">Instance ID</button></th>
+                      <th><button class="sort-btn" type="button" data-sort="Name">Name</button></th>
+                      <th><button class="sort-btn" type="button" data-sort="State">State</button></th>
+                      <th><button class="sort-btn" type="button" data-sort="InstanceType">Instance Type</button></th>
+                      <th><button class="sort-btn" type="button" data-sort="AvailabilityZone">Availability Zone</button></th>
+                      <th><button class="sort-btn" type="button" data-sort="PublicIpAddress">Public IP</button></th>
+                    </tr>
+                  </thead>
+                  <tbody id="ec2-tbody"></tbody>
+                </table>
+              </div>
+              <div id="ec2-empty" class="empty-state hidden"></div>
+            </div>
+          </section>
+
+          <!-- SECTION: CLOUDWATCH -->
+          <section id="section-cloudwatch" class="page-section" aria-labelledby="cw-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="cw-heading" class="section-title">CloudWatch Monitoring</h1>
+                <p id="cw-subtitle" class="section-subtitle">Historical EC2 CPU Utilization (%) · Timestamps converted from UTC to Asia/Colombo</p>
+              </div>
+            </div>
+
+            <div id="cw-metrics-grid" class="kpi-grid kpi-grid-4"></div>
+
+            <div class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">CPU Utilization (%) Over Time</h2>
+                  <p id="cw-chart-caption" class="panel-subtitle">Historical datapoints sorted chronologically in Asia/Colombo (UTC+05:30)</p>
+                </div>
+              </div>
+              <div id="cw-chart-container" class="chart-container">
+                <canvas id="cw-cpu-chart" aria-label="CPU Utilization Line Chart"></canvas>
+              </div>
+              <div id="cw-empty" class="empty-state hidden"></div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Datapoint Log</h2>
+                  <p class="panel-subtitle">Exact recorded Average and Maximum CPU percentages</p>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp (Asia/Colombo)</th>
+                      <th>Timestamp (UTC)</th>
+                      <th class="num">Average CPU (%)</th>
+                      <th class="num">Maximum CPU (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cw-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION: LAMBDA -->
+          <section id="section-lambda" class="page-section" aria-labelledby="lambda-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="lambda-heading" class="section-title">Lambda Functions</h1>
+                <p id="lambda-subtitle" class="section-subtitle">Serverless functions collected from AWS Lambda</p>
+              </div>
+              <div class="toolbar">
+                <input id="lambda-search" class="search-input" type="search" placeholder="Search function or runtime..." aria-label="Search Lambda functions" />
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Function Name</th>
+                      <th>Runtime</th>
+                      <th>Last Modified (Asia/Colombo)</th>
+                      <th class="num">Memory (MB)</th>
+                      <th class="num">Timeout (s)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lambda-tbody"></tbody>
+                </table>
+              </div>
+              <div id="lambda-empty" class="empty-state hidden"></div>
+            </div>
+          </section>
+
+          <!-- SECTION: S3 STORAGE -->
+          <section id="section-s3" class="page-section" aria-labelledby="s3-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="s3-heading" class="section-title">S3 Storage</h1>
+                <p id="s3-subtitle" class="section-subtitle">Read-only inventory of Amazon S3 buckets</p>
+              </div>
+              <div class="toolbar">
+                <input id="s3-search" class="search-input" type="search" placeholder="Search bucket name..." aria-label="Search S3 buckets" />
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Bucket Name</th>
+                      <th>Creation Date (Asia/Colombo)</th>
+                      <th>Creation Date (UTC)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="s3-tbody"></tbody>
+                </table>
+              </div>
+              <div id="s3-empty" class="empty-state hidden"></div>
+            </div>
+          </section>
+
+          <!-- SECTION: IAM RESOURCES -->
+          <section id="section-iam" class="page-section" aria-labelledby="iam-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="iam-heading" class="section-title">IAM Resources</h1>
+                <p id="iam-subtitle" class="section-subtitle">Non-sensitive identity inventory (credentials and access keys are never collected or displayed)</p>
+              </div>
+              <div class="toolbar">
+                <input id="iam-search" class="search-input" type="search" placeholder="Search users or roles..." aria-label="Search IAM users and roles" />
+              </div>
+            </div>
+
+            <div id="iam-metrics-grid" class="kpi-grid kpi-grid-2"></div>
+
+            <div class="split-grid">
+              <div class="panel table-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">IAM Users</h2>
+                    <p class="panel-subtitle">User accounts in this AWS account</p>
+                  </div>
+                </div>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>User Name</th>
+                        <th>Creation Date (Asia/Colombo)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="iam-users-tbody"></tbody>
+                  </table>
+                </div>
+                <div id="iam-users-empty" class="empty-state hidden"></div>
+              </div>
+
+              <div class="panel table-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">IAM Roles</h2>
+                    <p class="panel-subtitle">Service and operational IAM roles</p>
+                  </div>
+                </div>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Role Name</th>
+                        <th>Creation Date (Asia/Colombo)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="iam-roles-tbody"></tbody>
+                  </table>
+                </div>
+                <div id="iam-roles-empty" class="empty-state hidden"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION: REPORTS -->
+          <section id="section-reports" class="page-section" aria-labelledby="reports-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="reports-heading" class="section-title">Daily Reports</h1>
+                <p class="section-subtitle">Download JSON and CSV reports generated by <code class="inline-code">scripts/report.sh</code></p>
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Report Date</th>
+                      <th>Generated At (Asia/Colombo)</th>
+                      <th class="num">Size</th>
+                      <th>JSON Report</th>
+                      <th>CSV Report</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reports-tbody"></tbody>
+                </table>
+              </div>
+              <div id="reports-empty" class="empty-state hidden"></div>
+            </div>
+          </section>
+
+          <!-- SECTION: SYSTEM LOGS -->
+          <section id="section-logs" class="page-section" aria-labelledby="logs-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="logs-heading" class="section-title">System Logs</h1>
+                <p class="section-subtitle">Execution output from <code class="inline-code">logs/monitor.log</code></p>
+              </div>
+              <div class="toolbar">
+                <input id="logs-search" class="search-input" type="search" placeholder="Filter log entries..." aria-label="Filter log entries" />
+                <div class="segmented" role="group" aria-label="Filter logs by level">
+                  <button class="seg-btn active" type="button" data-log-level="ALL">All</button>
+                  <button class="seg-btn" type="button" data-log-level="INFO">Info</button>
+                  <button class="seg-btn" type="button" data-log-level="WARN">Warn</button>
+                  <button class="seg-btn" type="button" data-log-level="ERROR">Error</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp (Asia/Colombo)</th>
+                      <th>Level</th>
+                      <th>Source</th>
+                      <th>Message</th>
+                    </tr>
+                  </thead>
+                  <tbody id="logs-tbody"></tbody>
+                </table>
+              </div>
+              <div id="logs-empty" class="empty-state hidden"></div>
+            </div>
+          </section>
+
+          <!-- SECTION: SETTINGS -->
+          <section id="section-settings" class="page-section" aria-labelledby="settings-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="settings-heading" class="section-title">Dashboard Settings</h1>
+                <p class="section-subtitle">Display preferences and local JSON file inspection</p>
+              </div>
+            </div>
+
+            <div class="settings-grid">
+              <div class="panel">
+                <h2 class="panel-title">Appearance &amp; Refresh</h2>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Color Theme</div>
+                    <div class="setting-desc">Switch between light workspace and dark operations mode</div>
+                  </div>
+                  <button id="settings-theme-btn" class="btn btn-secondary" type="button">Toggle Theme</button>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Auto-Refresh Dashboard View (5 min)</div>
+                    <div class="setting-desc">Re-fetches existing JSON reports every 5 minutes. Does not execute AWS CLI collection scripts.</div>
+                  </div>
+                  <label class="switch">
+                    <input id="auto-refresh-checkbox" type="checkbox" checked />
+                    <span class="switch-label" id="auto-refresh-text">Enabled</span>
+                  </label>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Stale Report Threshold (hours)</div>
+                    <div class="setting-desc">Mark report as old/stale if generated earlier than this threshold</div>
+                  </div>
+                  <select id="stale-hours-select" class="select-input" aria-label="Stale report threshold">
+                    <option value="12">12 hours</option>
+                    <option value="26" selected>26 hours (Daily)</option>
+                    <option value="48">48 hours</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h2 class="panel-title">Inspect Custom Report JSON</h2>
+                <p class="setting-desc">Load a local <code class="inline-code">daily-report-YYYY-MM-DD.json</code> file directly in your browser to preview its metrics without modifying server files.</p>
+                <div class="file-loader-box">
+                  <input id="custom-json-input" type="file" accept=".json,application/json" />
+                  <button id="reset-feed-btn" class="btn btn-secondary" type="button">Revert to Server Feed</button>
+                </div>
+                <div id="data-source-summary" class="source-summary"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

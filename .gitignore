@@ -1,0 +1,41 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+credentials
+config.env
+
+# AWS raw inventory data
+data/raw/*.json
+
+# Logs
+logs/*
+!logs/.gitkeep
+
+# Generated reports
+reports/daily/*
+reports/archive/*
+reports/latest.json
+reports/manifest.json
+
+# Backup files and directories
+dashboard.backup-*/
+*.backup*
+*.bak
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node.js
+node_modules/
+
+# Temporary files
+*.tmp
+*.swp
+.DS_Store
