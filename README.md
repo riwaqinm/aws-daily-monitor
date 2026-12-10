@@ -1,123 +1,83 @@
 # AWS Daily Resource Monitoring & Reporting System
 
-A practical AWS Cloud & DevOps portfolio project that collects AWS resource inventory and monitoring metrics using AWS CLI and Bash Shell Scripting, generates daily JSON and CSV reports, and presents the collected information through a web dashboard.
-
----
+An AWS Cloud & DevOps portfolio project that uses Bash, AWS CLI, and jq to collect AWS resource information, retrieve CloudWatch metrics, generate daily JSON and CSV reports, and display the results through a web dashboard.
 
 ## 1. Project Overview
 
-In real-world cloud environments, organizations manage multiple AWS resources such as EC2 instances, Lambda functions, S3 buckets, and IAM users.
+Companies use AWS services such as EC2, Lambda, S3, and IAM to manage their cloud infrastructure.
 
-Manually checking these resources every day can be time-consuming.
-
-This project aims to simplify that process by using Linux shell scripts and AWS CLI to collect AWS resource information, process the results, and generate reports.
+Manually checking these resources takes time. This project automates the collection and reporting process using Ubuntu, Bash scripting, and AWS CLI.
 
 ### Main Objectives
 
-- Automate AWS resource information collection through scripts.
-- Monitor EC2 instance information.
-- Collect EC2 CPU utilization metrics from CloudWatch.
-- Retrieve Lambda, S3, and IAM inventory information.
+- Collect AWS resource information automatically.
+- Monitor EC2 instances and CPU utilization.
+- Collect Lambda, S3, and IAM information.
 - Generate daily JSON and CSV reports.
-- Prepare structured data for a web dashboard.
-- Practice Linux administration, AWS IAM, AWS CLI, and Bash scripting.
-
----
+- Display information through a web dashboard.
+- Store and organize monitoring data.
+- Learn practical AWS Cloud and DevOps concepts.
 
 ## 2. Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| AWS EC2 | Linux environment for running the project |
-| AWS IAM Role | Secure authentication from EC2 to AWS services |
-| AWS CLI | Communicate with AWS services |
-| Amazon CloudWatch | Retrieve EC2 CPU utilization metrics |
-| Amazon S3 | Store AWS objects and provide bucket inventory |
-| Ubuntu Linux | Project execution environment |
-| Bash | Automation and resource collection scripts |
-| jq | Process and transform JSON data |
-| JSON | Store structured resource information |
-| CSV | Generate report data |
-| HTML | Dashboard structure |
-| CSS | Dashboard styling |
-| JavaScript | Dashboard data handling |
-| Python HTTP Server | Serve the dashboard locally |
-| SSH | Secure remote connection and port forwarding |
-| Git and GitHub | Version control and project publishing |
-
----
+| AWS EC2 | Run the project on Ubuntu |
+| AWS IAM Role | Secure AWS authentication |
+| AWS CLI | Access AWS services |
+| CloudWatch | Collect monitoring metrics |
+| Amazon S3 | AWS storage and report storage |
+| Ubuntu Linux | Execution environment |
+| Bash | Automation scripts |
+| jq | JSON processing |
+| JSON / CSV | Store and export reports |
+| HTML / CSS / JavaScript | Web dashboard |
+| Python HTTP Server | Serve the dashboard |
+| SSH | Secure remote access |
+| Git / GitHub | Version control |
 
 ## 3. Project Architecture
 
 The project follows this workflow:
 
 ```text
-                  AWS ACCOUNT
-                       |
-       +---------------+---------------+
-       |               |               |
-      EC2            Lambda            S3
-       |               |               |
-       +---------------+---------------+
-                       |
-                      IAM
-                       |
-                EC2 IAM Role
-                       |
-                       v
-              UBUNTU EC2 INSTANCE
-                       |
-                   AWS CLI
-                       |
-              Bash Collection Scripts
-                       |
-       +---------------+---------------+
-       |               |               |
-     EC2.sh         lambda.sh         s3.sh
-       |               |               |
-       +---------------+---------------+
-                       |
-                  iam.sh
-                       |
-                cloudwatch.sh
-                       |
-                       v
-                 JSON RAW DATA
-                       |
-                      jq
-                       |
-                       v
-               report.sh
-                       |
-               +-------+-------+
-               |               |
-           JSON Report     CSV Report
-               |               |
-               +-------+-------+
-                       |
-               dashboard-data.sh
-                       |
-                       v
-                latest.json
-                manifest.json
-                       |
-                       v
-                WEB DASHBOARD
+              AWS ACCOUNT
+                   |
+          EC2 / Lambda / S3 / IAM
+                   |
+              IAM Role
+                   |
+             Ubuntu EC2
+                   |
+                AWS CLI
+                   |
+           Bash Shell Scripts
+                   |
+          Resource Collection
+                   |
+              JSON Files
+                   |
+                  jq
+                   |
+             Report Scripts
+                   |
+             JSON and CSV
+                   |
+            Dashboard Data
+                   |
+              Web Dashboard
 ```
 
-### How the System Works
+### How It Works
 
-1. AWS resources are created and managed in the AWS account.
-2. An IAM role is attached to the Ubuntu EC2 instance.
-3. AWS CLI uses the attached role for authentication.
-4. Bash scripts communicate with AWS services.
-5. Resource information is saved as JSON files.
-6. jq processes the collected JSON information.
-7. The report script generates daily JSON and CSV reports.
-8. The dashboard data script prepares data for the frontend.
-9. HTML, CSS, and JavaScript display the collected information.
-
----
+1. An IAM role provides secure AWS access to EC2.
+2. AWS CLI communicates with AWS services.
+3. Bash scripts collect resource information.
+4. Raw information is saved as JSON files.
+5. jq processes the collected data.
+6. Reports are generated in JSON and CSV formats.
+7. Dashboard data is prepared from the reports.
+8. HTML, CSS, and JavaScript display the information.
 
 ## 4. Project Directory Structure
 
@@ -173,254 +133,117 @@ aws-daily-monitor/
 └── README.md
 ```
 
-Note: Some placeholder files and directories are included in the current project structure. An existing filename does not necessarily mean its functionality has been implemented.
-
----
+*Note: The structure shows the intended project files. Some files may be placeholders or still under development.*
 
 ## 5. Script Responsibilities
 
-### common.sh
+| Script | Responsibility |
+|---|---|
+| `common.sh` | Shared paths and logging |
+| `ec2.sh` | Collect EC2 instance details |
+| `lambda.sh` | Collect Lambda function information |
+| `s3.sh` | Collect S3 bucket information |
+| `iam.sh` | Collect IAM users and roles |
+| `cloudwatch.sh` | Retrieve EC2 CPU metrics |
+| `report.sh` | Generate daily JSON and CSV reports |
+| `dashboard-data.sh` | Prepare dashboard data |
+| `main.sh` | Run the monitoring workflow |
+| `email.sh` | Handle email report functionality |
 
-Provides shared project paths and logging functionality.
+### Collected Information
 
-Responsibilities:
-- Identify the project directory.
-- Set the log directory.
-- Create the log directory when necessary.
-- Write timestamped log messages.
+- **EC2:** Instance ID, state, type, availability zone, and public IP.
+- **Lambda:** Function name, runtime, memory, timeout, and last modified date.
+- **S3:** Bucket name and creation date.
+- **IAM:** User and role information.
+- **CloudWatch:** EC2 CPU utilization.
 
-### ec2.sh
+Raw data is stored in `data/raw/`.
 
-Collects EC2 instance information using:
+Reports are generated in `reports/daily/`.
 
-```bash
-aws ec2 describe-instances
-```
+Dashboard files are prepared as `reports/latest.json` and `reports/manifest.json`.
 
-Collected information:
-- Instance ID
-- Instance state
-- Instance type
-- Availability Zone
-- Public IP address
+## 6. AWS Authentication and Security
 
-Output:
+This project uses an IAM role attached to the EC2 instance instead of storing AWS access keys in scripts.
 
-```text
-data/raw/ec2.json
-```
-
-### lambda.sh
-
-Collects Lambda function inventory using:
-
-```bash
-aws lambda list-functions
-```
-
-Collected information:
-- Function name
-- Runtime
-- Last modified date
-- Memory size
-- Timeout
-
-Output:
+### Authentication Flow
 
 ```text
-data/raw/lambda.json
-```
-
-### s3.sh
-
-Collects S3 bucket information using:
-
-```bash
-aws s3api list-buckets
-```
-
-Collected information:
-- Bucket name
-- Bucket creation date
-
-Output:
-
-```text
-data/raw/s3.json
-```
-
-### iam.sh
-
-Collects IAM users and roles.
-
-AWS commands:
-
-```bash
-aws iam list-users
-aws iam list-roles
-```
-
-Outputs:
-
-```text
-data/raw/iam-users.json
-data/raw/iam-roles.json
-```
-
-### cloudwatch.sh
-
-Collects EC2 CPU utilization metrics using:
-
-```bash
-aws cloudwatch get-metric-statistics
-```
-
-Current implementation:
-- Metric: CPUUtilization
-- Namespace: AWS/EC2
-- Period: 3600 seconds
-- Statistic: Average
-- Time range: Previous 24 hours
-- Target: Configured EC2 instance
-
-Output:
-
-```text
-data/raw/ec2-cpu.json
-```
-
-The current script uses a configured EC2 instance ID. Update that configuration before using the script with a different instance.
-
-### report.sh
-
-Processes the collected raw JSON data using jq.
-
-Generates:
-- Daily JSON report
-- Daily CSV report
-- EC2 resource summary
-- Lambda function count
-- S3 bucket count
-- IAM user and role counts
-- CloudWatch CPU metric information
-
-Output:
-
-```text
-reports/daily/
-```
-
-### dashboard-data.sh
-
-Prepares the collected information for the frontend.
-
-Generates:
-
-```text
-reports/latest.json
-reports/manifest.json
-```
-
-These files provide the dashboard with the latest resource information and report references.
-
----
-
-## 6. AWS Authentication and IAM
-
-This project uses an IAM role attached to the EC2 instance instead of hardcoding AWS access keys inside scripts.
-
-### Authentication Workflow
-
-```text
-Ubuntu EC2 Instance
-        |
-        v
-Attached IAM Role
-        |
-        v
-AWS Temporary Credentials
-        |
-        v
+Ubuntu EC2
+    |
+    v
+IAM Role
+    |
+    v
+Temporary AWS Credentials
+    |
+    v
 AWS CLI
-        |
-        v
+    |
+    v
 AWS Services
 ```
 
-### Verify AWS Authentication
+Verify authentication:
 
 ```bash
 aws sts get-caller-identity
 ```
 
-### Check AWS Region
+Check the configured region:
 
 ```bash
 aws configure get region
 ```
 
-### Important Security Practices
+### Security Practices
 
-- Prefer IAM roles for EC2-based applications.
-- Avoid hardcoding access keys and secret keys.
-- Use least-privilege IAM permissions.
-- Do not publish AWS credentials.
-- Do not expose private SSH keys.
-- Do not make monitoring buckets public.
-
-The IAM role must have the required read permissions for the AWS services used by the scripts.
-
----
+- Use IAM roles for EC2 authentication.
+- Apply least-privilege permissions.
+- Never hardcode AWS access keys.
+- Keep private SSH keys and credentials secure.
+- Exclude sensitive files using `.gitignore`.
+- Keep S3 buckets private and Block Public Access enabled.
+- Avoid publishing real AWS inventory data.
 
 ## 7. Installation and Prerequisites
 
 Required environment:
 
-- Ubuntu Linux
-- AWS account
-- Running EC2 instance
-- Appropriate IAM role
-- AWS CLI
-- jq
-- Python 3
-- Git
+- AWS account and EC2 instance.
+- Ubuntu Linux.
+- Attached IAM role with required permissions.
+- AWS CLI.
+- jq.
+- Python 3.
+- Git.
 
-### Install AWS CLI
+Update Ubuntu:
 
 ```bash
 sudo apt update
-sudo apt install -y unzip curl
 ```
 
-Install AWS CLI using the official AWS installation instructions:
+Install required basic tools:
+
+```bash
+sudo apt install -y unzip curl jq git python3
+```
+
+Install AWS CLI using the official AWS instructions:
 
 https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
 
-Verify:
+Verify installations:
 
 ```bash
 aws --version
-```
-
-### Install jq
-
-```bash
-sudo apt install -y jq
-```
-
-Verify:
-
-```bash
 jq --version
-```
-
-### Verify Python
-
-```bash
 python3 --version
+git --version
 ```
-
----
 
 ## 8. Running the Project
 
@@ -430,111 +253,59 @@ Move to the project directory:
 cd ~/aws-daily-monitor
 ```
 
-Make the scripts executable:
+Give scripts execution permission:
 
 ```bash
 chmod +x scripts/*.sh
 ```
 
-### Step 1: Verify AWS Access
+Verify AWS access:
 
 ```bash
 aws sts get-caller-identity
 ```
 
-### Step 2: Collect EC2 Information
+Run the collection scripts:
 
 ```bash
 ./scripts/ec2.sh
-```
-
-### Step 3: Collect Lambda Information
-
-```bash
 ./scripts/lambda.sh
-```
-
-### Step 4: Collect S3 Information
-
-```bash
 ./scripts/s3.sh
-```
-
-### Step 5: Collect IAM Information
-
-```bash
 ./scripts/iam.sh
-```
-
-### Step 6: Collect CloudWatch Metrics
-
-```bash
 ./scripts/cloudwatch.sh
 ```
 
-### Step 7: Generate Daily Reports
+Generate reports:
 
 ```bash
 ./scripts/report.sh
 ```
 
-### Step 8: Prepare Dashboard Data
+Prepare dashboard data:
 
 ```bash
 ./scripts/dashboard-data.sh
 ```
 
-Run the collection scripts before generating reports because the report generator requires the raw JSON files.
-
----
+*Run resource collection before generating reports because the report scripts require the raw JSON files.*
 
 ## 9. Verify Generated Data
 
-View EC2 data:
+Use jq to inspect the collected information:
 
 ```bash
 jq . data/raw/ec2.json
-```
-
-View Lambda data:
-
-```bash
 jq . data/raw/lambda.json
-```
-
-View S3 data:
-
-```bash
 jq . data/raw/s3.json
-```
-
-View IAM users:
-
-```bash
 jq . data/raw/iam-users.json
-```
-
-View IAM roles:
-
-```bash
 jq . data/raw/iam-roles.json
-```
-
-View CloudWatch metrics:
-
-```bash
 jq . data/raw/ec2-cpu.json
 ```
 
-View the latest dashboard data:
+Check dashboard data:
 
 ```bash
 jq . reports/latest.json
-```
-
-View the report manifest:
-
-```bash
 jq . reports/manifest.json
 ```
 
@@ -544,46 +315,32 @@ List generated reports:
 ls -lh reports/daily/
 ```
 
----
-
 ## 10. Dashboard Access
 
-The dashboard is served through a local Python HTTP server on the Ubuntu EC2 instance.
+The dashboard runs through a local Python HTTP server on Ubuntu EC2.
 
-### Start the Server on Ubuntu
+Start the server:
 
 ```bash
 cd ~/aws-daily-monitor
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Keep this terminal running.
-
-### Create an SSH Tunnel from Your Local Computer
-
-Run this command in a separate PowerShell window:
+From Windows PowerShell, open an SSH tunnel:
 
 ```powershell
 ssh -i "YOUR_EC2_KEY.pem" -L 8080:127.0.0.1:8080 ubuntu@YOUR_EC2_PUBLIC_IP
 ```
 
-Replace:
-- YOUR_EC2_KEY.pem with your SSH private key path.
-- YOUR_EC2_PUBLIC_IP with your EC2 public IP.
+Replace the key path and public IP with your actual values.
 
-Keep the SSH connection open.
-
-### Open the Dashboard
-
-Visit:
+Open the dashboard in your browser:
 
 ```text
 http://localhost:8080/dashboard/
 ```
 
-The dashboard is accessed through the SSH tunnel. The Python server is bound to localhost on the EC2 instance rather than exposed directly to the public internet.
-
----
+The SSH tunnel provides secure access without exposing the Python server directly to the internet.
 
 ## 11. Logging and Troubleshooting
 
@@ -611,120 +368,78 @@ Check AWS authentication:
 aws sts get-caller-identity
 ```
 
-Check the current region:
-
-```bash
-aws configure get region
-```
-
-Check whether jq is installed:
-
-```bash
-jq --version
-```
-
-If a report cannot be generated, first verify that all required raw JSON files exist:
+Check collected files:
 
 ```bash
 ls -lh data/raw/
 ```
 
-If the dashboard shows old data, regenerate the reports and dashboard data, then refresh the browser.
+If the dashboard shows old information, run the collection and report generation scripts again, then refresh the browser.
 
----
+## 12. Implementation Status
 
-## 12. Security Considerations
+The project is being developed in stages.
 
-Security is important when monitoring cloud infrastructure.
+### Completed Setup
 
-This project follows these practices:
+- Ubuntu EC2 environment.
+- SSH connection.
+- IAM role-based authentication.
+- AWS read-only policies.
+- Git and GitHub repository setup.
+- Project folder structure.
+- Sample JSON and CSV data.
 
-1. IAM role-based authentication.
-2. No AWS access keys embedded in scripts.
-3. Private S3 bucket configuration.
-4. S3 Block Public Access enabled on the project bucket.
-5. SSH-based dashboard access.
-6. Sensitive files excluded from source control through .gitignore.
+### Application Features
 
-Before publishing this repository, inspect all files for:
-- AWS account IDs
-- Public IP addresses
-- Private IP addresses
-- IAM role ARNs
-- Access keys and secret keys
-- SSH private keys
-- Sensitive infrastructure information
+The following features are part of the project implementation and must be tested before being considered complete:
 
-Never upload real raw AWS inventory data or private credentials to a public repository.
-
----
-
-## 13. Current Implementation Status
-
-### Implemented
-
-- AWS EC2 resource inventory collection.
-- AWS Lambda function inventory collection.
-- Amazon S3 bucket inventory collection.
-- IAM users and roles collection.
-- EC2 CPU metric collection through CloudWatch.
-- Daily JSON report generation.
-- Daily CSV report generation.
-- Dashboard JSON data generation.
-- HTML/CSS/JavaScript dashboard.
-- IAM role-based AWS authentication.
-- Local dashboard access through SSH tunneling.
+- EC2, Lambda, S3, and IAM inventory collection.
+- CloudWatch CPU metric collection.
+- JSON and CSV report generation.
+- Dashboard data generation.
+- Web dashboard integration.
+- Logging and error handling.
 
 ### Planned Enhancements
 
-- Automated daily execution using cron.
-- Historical report archival in S3.
+- Daily automated execution using Cron.
+- Historical report storage in S3.
 - Email notifications.
 - Additional CloudWatch metrics.
+- Automated testing.
 - Secure dashboard deployment.
-- Automated testing and validation.
 
-These are planned improvements and are not claimed as completed features.
+## 13. Future Improvements
 
----
+Possible improvements include:
 
-## 14. Future Improvements
+- Schedule daily monitoring at a fixed time.
+- Store historical reports in a private S3 bucket.
+- Send reports through Amazon SES.
+- Add CloudWatch alerts and monitoring thresholds.
+- Improve error handling and retry mechanisms.
+- Add more automated tests.
+- Improve dashboard security and deployment.
 
-Possible future improvements include:
+## 14. Learning Outcomes
 
-- Schedule monitoring at a fixed daily time.
-- Upload generated reports to a private S3 bucket.
-- Configure email notifications for report delivery.
-- Add resource health and threshold alerts.
-- Add more CloudWatch metrics.
-- Introduce automated testing.
-- Improve error handling and retry logic.
-- Deploy the dashboard through a secure hosting solution.
+This project provides practical experience in:
 
----
-
-## 15. Learning Outcomes
-
-Through this project, I am gaining practical experience in:
-
-- AWS cloud resource management.
-- EC2 instance administration.
-- IAM roles and permissions.
+- AWS EC2 and IAM.
 - AWS CLI operations.
-- Linux command-line administration.
+- Linux administration.
 - Bash shell scripting.
-- JSON processing using jq.
-- CloudWatch metric collection.
-- S3 bucket management.
-- Report generation.
-- Dashboard integration.
-- SSH and secure remote access.
-- Git and GitHub project management.
+- JSON processing with jq.
+- CloudWatch monitoring.
+- Amazon S3.
+- Automated report generation.
+- Web dashboard integration.
+- SSH and secure access.
+- Git and GitHub.
 
----
+## 15. Project Purpose
 
-## 16. Project Purpose
+This project is developed as a hands-on AWS Cloud and DevOps learning project.
 
-This project is developed as a hands-on learning and portfolio project to understand how Linux automation and AWS services can work together in a practical cloud monitoring workflow.
-
-The goal is to build a foundation in AWS Cloud and DevOps practices through real resource collection, data processing, reporting, and dashboard integration.
+Its main purpose is to understand how AWS services, Linux automation, shell scripting, monitoring, reporting, and web dashboards work together in a practical cloud environment.
