@@ -1,0 +1,24 @@
+{
+  "report_date": "2026-01-01",
+  "ec2": {
+    "total_instances": 1,
+    "running": 1,
+    "stopped": 0
+  },
+  "lambda": {
+    "total_functions": 1
+  },
+  "s3": {
+    "total_buckets": 1
+  },
+  "iam": {
+    "total_users": 1,
+    "total_roles": 1
+  },
+  "cloudwatch": {
+    "metric": "CPUUtilization",
+    "average_cpu": 19.5,
+    "unit": "Percent"
+  },
+  "sample": true
+}

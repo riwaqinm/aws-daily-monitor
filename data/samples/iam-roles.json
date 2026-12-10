@@ -1,0 +1,7 @@
+[
+  [
+    "ExampleMonitoringRole",
+    "2026-01-01T00:00:00+00:00",
+    "arn:aws:iam::000000000000:role/ExampleMonitoringRole"
+  ]
+]
